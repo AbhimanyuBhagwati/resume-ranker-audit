@@ -1,0 +1,148 @@
+1
+00:00:00,700 --> 00:00:04,147
+A company posts a job, and hundreds of resumes arrive.
+
+2
+00:00:04,147 --> 00:00:09,254
+Software sorts them by fit. But how would you know that it's really judging fit?
+
+3
+00:00:10,666 --> 00:00:15,194
+Here is the usual design. First, a fast search picks the fifty resumes
+
+4
+00:00:15,194 --> 00:00:16,682
+that look most related.
+
+5
+00:00:17,062 --> 00:00:21,123
+Then a slower model reads each of those fifty next to the job ad,
+
+6
+00:00:21,123 --> 00:00:24,934
+and puts them in order. That second step is called reranking.
+
+7
+00:00:26,333 --> 00:00:30,333
+To see which model is best, you need a graded test.
+
+8
+00:00:30,333 --> 00:00:35,039
+We used a public one. It pairs 643 resumes with 351 job ads,
+
+9
+00:00:35,039 --> 00:00:39,666
+and every pair is marked no fit, possible fit, or good fit.
+
+10
+00:00:40,046 --> 00:00:43,070
+Then you check whether the good fits end up on top.
+
+11
+00:00:43,070 --> 00:00:45,145
+A perfect order scores one hundred.
+
+12
+00:00:45,525 --> 00:00:50,605
+A random order scores 57. The best AI we tried scored 69.
+
+13
+00:00:50,605 --> 00:00:52,032
+So far, so good.
+
+14
+00:00:53,433 --> 00:00:57,601
+Then we tried something silly. A simple table that looks up how each
+
+15
+00:00:57,601 --> 00:01:01,156
+resume was graded for other jobs, and repeats the average.
+
+16
+00:01:01,536 --> 00:01:04,970
+It never reads the job ad. It doesn't know what the job is.
+
+17
+00:01:05,350 --> 00:01:07,853
+It scored 74. No worse than the AI,
+
+18
+00:01:07,853 --> 00:01:09,212
+and slightly ahead.
+
+19
+00:01:10,600 --> 00:01:14,747
+How can that be? Because the same resumes show up again and again.
+
+20
+00:01:14,747 --> 00:01:17,009
+Some were graded well for most jobs,
+
+21
+00:01:17,009 --> 00:01:18,706
+and others for almost none.
+
+22
+00:01:19,086 --> 00:01:25,934
+Of 477 resumes in the test, 476 also appeared in the training examples.
+
+23
+00:01:26,314 --> 00:01:30,597
+It's like a teacher who grades an exam by looking at the student's name.
+
+24
+00:01:30,597 --> 00:01:33,632
+The grades look right. But nobody read the answers.
+
+25
+00:01:35,033 --> 00:01:38,171
+So we asked a fairer question. Take one person,
+
+26
+00:01:38,171 --> 00:01:40,842
+and two jobs that suit them differently.
+
+27
+00:01:40,842 --> 00:01:43,780
+Can the AI tell which job is the better fit?
+
+28
+00:01:44,160 --> 00:01:48,159
+The look-up table gets exactly fifty out of a hundred.
+
+29
+00:01:48,159 --> 00:01:50,752
+It's guessing. The best AI gets 55.
+
+30
+00:01:51,132 --> 00:01:53,633
+That's better than a coin, but not by much.
+
+31
+00:01:53,633 --> 00:01:57,297
+The other rankers were too close to fifty to call on this test.
+
+32
+00:01:58,700 --> 00:02:02,495
+A more sensitive check does find a real signal in all of them.
+
+33
+00:02:02,495 --> 00:02:07,638
+So these models see something. It's just much weaker than the first score suggested.
+
+34
+00:02:08,018 --> 00:02:12,437
+And this is one dataset, with labels that often disagree with themselves.
+
+35
+00:02:12,437 --> 00:02:15,464
+None of this tells you who would do well in a job.
+
+36
+00:02:16,866 --> 00:02:19,996
+If a trick that skips the job ad does just as well,
+
+37
+00:02:19,996 --> 00:02:21,837
+your test isn't measuring fit.
+

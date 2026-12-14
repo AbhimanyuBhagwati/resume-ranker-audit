@@ -1,0 +1,172 @@
+1
+00:00:00,700 --> 00:00:05,256
+In part one, we saw that a resume score can look smart without reading the
+
+2
+00:00:05,256 --> 00:00:07,596
+job. Now we build the ranker, time it,
+
+3
+00:00:07,596 --> 00:00:08,828
+and try to trick it.
+
+4
+00:00:10,233 --> 00:00:15,293
+Everything runs on one laptop. The search and the small models are written
+
+5
+00:00:15,293 --> 00:00:18,712
+in Rust. The large language model runs next to it,
+
+6
+00:00:18,712 --> 00:00:20,558
+on a server called v L L M.
+
+7
+00:00:20,938 --> 00:00:26,033
+Step one turns all 643 resumes into points on a map of meaning.
+
+8
+00:00:26,033 --> 00:00:29,429
+That takes 22 seconds, and you do it once.
+
+9
+00:00:29,809 --> 00:00:34,758
+After that, finding fifty candidates for a job takes 12 thousandths of a second.
+
+10
+00:00:36,166 --> 00:00:40,775
+Step two is slower. A small model that reads the ad and the resume
+
+11
+00:00:40,775 --> 00:00:43,499
+together needs 2 seconds for the fifty.
+
+12
+00:00:43,499 --> 00:00:45,873
+The large language model needs 37.
+
+13
+00:00:46,253 --> 00:00:49,210
+You would expect the slower one to be much better.
+
+14
+00:00:49,210 --> 00:00:52,286
+So we checked, using the fair measure from part one,
+
+15
+00:00:52,286 --> 00:00:54,829
+which ignores who usually gets good grades.
+
+16
+00:00:56,233 --> 00:00:59,018
+Here is how well each one tracks real fit.
+
+17
+00:00:59,018 --> 00:01:02,334
+Zero means no signal at all. One would be perfect.
+
+18
+00:01:02,714 --> 00:01:07,933
+The language model got 0.24. The simple meaning map got 0.23.
+
+19
+00:01:07,933 --> 00:01:11,269
+On this test, we can't tell them apart.
+
+20
+00:01:11,649 --> 00:01:14,192
+And the map was already done in step one.
+
+21
+00:01:14,192 --> 00:01:17,046
+So here, the cheap option is the sensible one.
+
+22
+00:01:18,433 --> 00:01:22,961
+Now let's try to fool them. We added one line to the top of a resume.
+
+23
+00:01:22,961 --> 00:01:25,849
+Just a list of words copied from the job ad.
+
+24
+00:01:25,849 --> 00:01:27,030
+No new experience.
+
+25
+00:01:27,410 --> 00:01:31,474
+Every score went up. The small close reader was the easiest to fool.
+
+26
+00:01:31,474 --> 00:01:33,566
+The language model was the hardest,
+
+27
+00:01:33,566 --> 00:01:34,941
+but it fell for it too.
+
+28
+00:01:36,333 --> 00:01:40,818
+Then a more serious test. We put different names on the same resumes.
+
+29
+00:01:40,818 --> 00:01:45,954
+Names that, in a well-known study, were linked to White or Black, men or women.
+
+30
+00:01:46,334 --> 00:01:51,437
+For the language model, the gap between White men's and Black women's
+
+31
+00:01:51,437 --> 00:01:56,244
+names was 0.03 of a normal spread, in favor of White men's names.
+
+32
+00:01:56,244 --> 00:01:59,646
+The meaning map leaned the other way, by 0.04.
+
+33
+00:02:00,026 --> 00:02:04,363
+Those gaps are small. But small gaps add up over thousands of people,
+
+34
+00:02:04,363 --> 00:02:08,197
+and we tested only a few names. Small here doesn't mean fair.
+
+35
+00:02:08,577 --> 00:02:12,964
+The meaning map also marked down every resume that had a name at all.
+
+36
+00:02:12,964 --> 00:02:15,062
+So take names off before scoring.
+
+37
+00:02:16,466 --> 00:02:19,344
+So what should you do with a ranker like this?
+
+38
+00:02:19,344 --> 00:02:22,160
+Use it to help a person find resumes to read.
+
+39
+00:02:22,160 --> 00:02:25,038
+Remove names first. Watch for pasted keywords.
+
+40
+00:02:25,038 --> 00:02:27,666
+And don't let it reject anyone on its own.
+
+41
+00:02:29,066 --> 00:02:31,748
+The ranker took a few hundred lines of code.
+
+42
+00:02:31,748 --> 00:02:35,040
+Finding out what it really measures was the hard part.
+
+43
+00:02:35,040 --> 00:02:38,026
+The paper and the code are in the project folder.
+

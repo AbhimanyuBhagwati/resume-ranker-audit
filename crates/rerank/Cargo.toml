@@ -1,0 +1,18 @@
+[package]
+name = "rerank"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+[dependencies]
+ragcore.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rayon.workspace = true
+rustc-hash.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+tokio.workspace = true
+embed = { path = "../embed" }

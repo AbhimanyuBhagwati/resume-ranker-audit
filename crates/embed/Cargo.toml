@@ -1,0 +1,15 @@
+[package]
+name = "embed"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+[dependencies]
+ragcore.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+tokenizers = { version = "0.23.2", default-features = false, features = ["onig"] }
+candle-core = { version = "0.11.1", features = ["metal"] }
+candle-nn = { version = "0.11.1", features = ["metal"] }

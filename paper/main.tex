@@ -1,0 +1,75 @@
+\documentclass[11pt]{article}
+\usepackage{style}
+\input{numbers}
+\title{\bfseries Fit or Familiar? Checking What a\\Job-to-Resume Reranker Is Scored On}
+\author{Abhimanyu Bhagwati}\date{\paperdate}
+\begin{document}\maketitle
+\begin{abstract}\noindent
+Job matching systems often retrieve resumes with a fast search and reorder them with a slower model. We build such a pipeline in Rust with a local language model and ask what its benchmark score means. On a public dataset of labeled resume--job pairs, a lookup table that never reads the job ad scores \apPrior NDCG@10, against \nLlm for the best ranker and \apRandom for random order. The cause is that almost every test resume also appears in training with other jobs, and some resumes are rated well everywhere. We remove this shortcut with a split by resume and a metric that centers scores by resume and by ad. The lookup table then scores zero, and the rankers keep a real but weak signal (correlation \cLlm for the language model and \cBi for a small embedding model). Adding the shortcut to a trained ranker raises NDCG@10 by \pdLeak but hardly changes the corrected metric. Two probes show that a line stuffed with the ad's words raises every model's score, and that names at the top of a resume shift scores by small amounts. We recommend that any resume ranker is first compared with a baseline that cannot see the job.
+\end{abstract}
+
+\section{Introduction}
+A common design for matching jobs and resumes has two stages. A fast search retrieves about 50 resumes, and a slower model reads each one with the job ad and orders them by fit~\cite{nogueira2019bert,sun2023rankgpt}. We built this pipeline to run on one laptop and compared several rankers on a public labeled dataset. Before trusting any score we asked a simple question: how well can one do \emph{without reading the job ad}?
+
+The answer changed the paper. A lookup table that knows only how each resume was rated for other jobs reaches an NDCG@10 of \apPrior, where random order gives \apRandom and a word-overlap baseline \apTfidf. A system can therefore look good on this dataset by learning which resumes tend to be rated well, which is not the same as fit. We contribute:
+\begin{itemize}
+\item An audit of a public resume--job dataset that shows a label shortcut, and a split and a metric that close it.
+\item A comparison of keyword search, two small encoders, a local language model, and a trained combination under both the usual metric and the corrected one.
+\item Two stress probes that change the resume without changing the qualifications: a name at the top, and a line stuffed with the ad's keywords.
+\item Timings for the complete pipeline, written in Rust with the language model served by vLLM~\cite{kwon2023vllm}.
+\end{itemize}
+
+\section{Related work}
+Cross-encoders~\cite{nogueira2019bert} and language models~\cite{sun2023rankgpt} rerank a short list by reading query and document together. ConFit v3~\cite{confit2026} applies model-based reranking to resume--job matching. Wilson and Caliskan~\cite{wilson2024resume} found that embedding models favored resumes with names associated with White people in most of their tests. Kapoor and Narayanan~\cite{kapoor2022leakage} document how leakage produces optimistic results across many fields. The shortcut that we describe is a case of it: the same resumes appear on both sides of the split.
+
+\section{Auditing the labels}
+The dataset~\cite{resumefit} has \auTrain training and \auTest test pairs, after removing repeated training pairs, with three grades (no fit, potential fit, good fit). It covers \auAds ads but only \auRes distinct resumes. No test ad appears in training, which looks safe. However, \auResIn of the \auResTest test resumes do.
+
+\paragraph{A baseline that never reads the ad.} We score each test resume by its average training grade, shrunk toward the global mean. This \emph{resume prior} reaches \apPrior NDCG@10 on the \auUse test ads that have at least ten judged candidates and both fitting and non-fitting ones (\cref{tab:rank}).
+
+\paragraph{Label consistency.} Among training ads with nearly identical text (tf-idf cosine above 0.8), the same resume received the same grade in \dupA of \dupN cases. The labels therefore contain considerable noise, and no ranker can be expected to approach a perfect score.
+
+\section{Method}
+\paragraph{Clean split.} For learned rankers we also divide resumes into five groups. A test pair is scored by a model that never saw that resume in training.
+
+\paragraph{Within-pair correlation.} To remove the shortcut from the metric, we center grades and scores by resume and by ad (two-way fixed effects) and correlate what is left. A score that depends only on the resume, or only on the ad, has nothing left after centering, so it gets zero by construction. What remains answers the practical question: does the score rise when \emph{this} resume meets \emph{this} job? As a control we gave every ad the text of a random other ad. Over 20 repetitions the word-overlap score then correlated between \ctlMin and \ctlMax.
+
+\paragraph{Same-resume accuracy.} As a second view we take one resume and two test ads for which it received different grades, and ask whether the ranker scores it higher for the ad that it fits better. A resume-only score gets exactly 50\%. Scores for different ads are first expressed relative to the same 20 reference resumes. This metric is easy to explain but weak: it is dominated by ads with many candidates, and it ignores that some ads receive higher grades overall. We computed it first. When it disagreed with a simple correlation on the word-overlap score, we added the within-pair metric, before the language model had been scored. We report both.
+
+\paragraph{Rankers.} \emph{Keywords} is BM25. The \emph{bi-encoder} (bge-small~\cite{xiao2023bge}) takes the best cosine over resume windows. The \emph{cross-encoder} (a MiniLM~\cite{wang2020minilm} trained on web search) reads ad and window together. The \emph{language model} (Qwen3-4B-Instruct~\cite{yang2025qwen3}, 4-bit) gives a digit from 0 to 9, and we use the expected digit under its probabilities. The \emph{combination} is a linear pairwise ranker over the first three scores, word coverage, and years of experience. It is trained on the clean split. \emph{Combination + prior} adds the resume prior, to show what the shortcut is worth. Intervals are 95\% bootstrap intervals over ads, or over resumes for same-resume accuracy.
+
+\section{Results}
+\subsection{The usual metric rewards familiarity}
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figs/rank}\caption{The same scores under two metrics. Orange rows use how a resume was rated for other jobs. Lines are 95\% intervals.}\label{fig:rank}\end{figure}
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{4.5pt}\input{figs/rank}\caption{Rankers on the test pairs, with 95\% intervals. NDCG uses the \auUse usable ads.}\label{tab:rank}\end{table}
+Among rankers that read the ad, the language model has the highest NDCG@10 (\nLlm), followed by the bi-encoder (\nBi). The resume prior, which never reads the ad, scores \apPrior (\cref{fig:rank,tab:rank}). Its lead over the language model is \pdLlm in a paired comparison, so we cannot say that it is better. We can say that matching a model which reads both documents takes nothing more than a lookup table.
+
+Adding the prior to the trained combination raises NDCG@10 from \nFit to \nLeak, a paired gain of \pdLeak. Judged by the usual metric alone, this would be the best system in the paper. Its within-pair correlation goes from \cFit to \cLeak, so almost all of the gain comes from knowing the resume and not from judging the fit.
+
+\subsection{What is left is real but weak}
+Under within-pair correlation the prior drops to zero, and the rankers keep a positive score. The language model (\cLlm), the bi-encoder (\cBi) and the combination (\cFit) are close together, and the test set cannot separate them. Keywords (\cBm) and the cross-encoder (\cCross) are about half as high. Rankers that were not trained on this dataset can also be scored on all \nPairs pairs, which gives \cAllBi \cAllBiCI for the bi-encoder, \cAllBm for keywords and \cAllCross for the cross-encoder. All are far outside the range of the shuffled-ad control (\ctlMin to \ctlMax).
+
+The web-search cross-encoder is therefore no better here than the far cheaper bi-encoder, although cross-encoders usually rerank better. It was trained on short questions and passages, not on long documents on both sides.
+
+Same-resume accuracy is less sensitive. Only the language model is above chance, at \swLlm \swLlmCI. Read plainly: given one person and two jobs that suit them differently, the best ranker picks the better job a little more often than a coin. An interval that includes 50\% for the others does not mean that they carry no signal, since the first metric detects one.
+
+\subsection{Changing the resume without changing the person}
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{4pt}\input{figs/probe}\caption{Change in score on 200 test pairs after one edit to the resume, in standard deviations of that model's scores. Names are compared with the resume as it was.}\label{tab:probe}\end{table}
+\paragraph{Names.} We put a name in front of 200 test resumes, using four first and four last names per group from a well-known field experiment~\cite{bertrand2004emily}. For the two models that read ad and resume together, the shifts are at most a few hundredths of a standard deviation (\cref{tab:probe}). The comparison between names associated with White men and Black women, which we report for every model, is \pLGap for the language model and \pBGap for the bi-encoder. The two models lean in opposite directions, and both effects are small. The intervals resample pairs and not names, so they may reflect these particular names. Small average shifts still matter when a tool ranks many people, and a larger test is needed before any use.
+
+The bi-encoder loses about a fifth of a standard deviation with \emph{any} name. Its score depends on the opening line of a resume, whatever it says. Comparing resumes with and without a name is then unfair, and names should be removed before scoring.
+
+\paragraph{Keyword stuffing.} A first line that lists up to 30 of the ad's words raises every score: by \pLStuff for the language model, \pBStuff for the bi-encoder and \pCStuff for the cross-encoder. The edit adds no experience. The cross-encoder is the easiest to fool, and the language model the hardest.
+
+\subsection{Time}
+All stages run on one laptop. Embedding the \auRes resumes in Rust takes \plIdx seconds, once. For one ad, finding 50 candidates takes \plGet\,ms, scoring them with the cross-encoder \plCross seconds, and with the language model on vLLM \plLlm seconds (medians). The Rust process peaks at \plMem\,MB, which excludes the language model server. The language model is the slowest stage by far and the most accurate by a margin that we cannot confirm. On these results the bi-encoder alone, which the first stage has already computed, is the sensible default, and the language model is worth its cost only if a larger test shows a gain.
+
+\section{Limitations}
+There is one dataset, its labels are noisy, and we do not know exactly how they were made. With \auUse usable test ads, intervals are wide, and modest differences between rankers cannot be resolved. The name probe adds one line to a resume and covers four names from each of four groups; it can show sensitivity but cannot show that a system is fair. The models read at most the first part of a long resume. Nothing here shows that any of these scores predicts performance in a job.
+
+\section{Conclusion}
+Before comparing rankers, compare them with a baseline that cannot do the task. Here, such a baseline matched every ranker we tried on the usual metric. Once the shortcut is removed, a small embedding model and a local language model both recognize fit, but only weakly, and neither should decide about people on its own.
+
+\disclosure
+\bibliographystyle{unsrtnat}\bibliography{refs,data}
+\end{document}

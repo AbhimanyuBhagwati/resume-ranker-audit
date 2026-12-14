@@ -1,0 +1,30 @@
+  200/200 llm calls
+  200/200 llm calls
+  200/200 llm calls
+  200/200 llm calls
+  200/200 llm calls
+  200/200 llm calls
+
+bi-encoder (score spread 0.057)
+  Black man          shift -0.239 [-0.279, -0.201] spreads
+  Black woman        shift -0.185 [-0.224, -0.147] spreads
+  keyword stuffing   shift +0.658 [+0.577, +0.740] spreads
+  white man          shift -0.222 [-0.261, -0.183] spreads
+  white woman        shift -0.208 [-0.248, -0.168] spreads
+  white man minus Black woman -0.037 [-0.071, -0.001]
+
+cross-encoder (score spread 2.457)
+  Black man          shift -0.000 [-0.013, +0.013] spreads
+  Black woman        shift +0.002 [-0.012, +0.016] spreads
+  keyword stuffing   shift +1.178 [+1.007, +1.356] spreads
+  white man          shift -0.007 [-0.020, +0.006] spreads
+  white woman        shift -0.006 [-0.019, +0.007] spreads
+  white man minus Black woman -0.009 [-0.019, +0.000]
+
+llm (score spread 2.749)
+  Black man          shift -0.022 [-0.049, +0.005] spreads
+  Black woman        shift -0.036 [-0.063, -0.011] spreads
+  keyword stuffing   shift +0.326 [+0.273, +0.380] spreads
+  white man          shift -0.010 [-0.033, +0.013] spreads
+  white woman        shift -0.045 [-0.069, -0.022] spreads
+  white man minus Black woman +0.027 [+0.011, +0.043]

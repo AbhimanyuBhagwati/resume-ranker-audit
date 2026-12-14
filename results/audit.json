@@ -1,0 +1,23 @@
+{
+ "ndcg": {
+  "random": 0.5683999644858392,
+  "resume prior (never reads the ad)": 0.7389078522246162,
+  "resume length": 0.5386306365466619,
+  "tf-idf cosine": 0.618246289446445
+ },
+ "info": {
+  "resumes": 643,
+  "ads": 351,
+  "train_pairs": 6234,
+  "test_pairs": 1759,
+  "test_resumes": 477,
+  "test_resumes_in_train": 476,
+  "test_ads": 71,
+  "test_ads_in_train": 0,
+  "usable_ads": 46,
+  "usable_pairs": 1596,
+  "dup_shared": 85,
+  "dup_agree": 53,
+  "resume_share_of_variance": 0.18781723493939673
+ }
+}

@@ -1,0 +1,25 @@
+\ProvidesPackage{style}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=.92]{zi4}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{microtype,booktabs,graphicx,xcolor,enumitem,xspace,placeins,url}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink]{cleveref}
+\definecolor{link}{HTML}{1757AC}
+\hypersetup{colorlinks=true,allcolors=link}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\thesection}{.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{14pt plus 3pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt}{3pt}
+\xspaceaddexceptions{\%}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=1.4em}
+\setlength{\parskip}{4pt plus 1pt}\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.08}
+\newcommand{\fig}[4][1]{\begin{figure}[t]\centering\includegraphics[width=#1\linewidth]{#2}\caption{#4}\label{#3}\end{figure}}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\paperdate}{December 2026}
+\newcommand{\disclosure}{\section*{How this paper was made}The system, experiments, and text were produced with Claude Code, an AI coding agent, working on the author's machine and directed by the author. Every number in the text is written by a script from the result files in the repository; the code that produced them is included. The paper has not been peer reviewed.}
